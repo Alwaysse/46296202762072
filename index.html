@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            color: #0f0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 40px;
+            border: 1px solid #0f0;
+            min-width: 300px;
+        }
+        
+        .status {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        
+        .filename {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+        
+        .progress {
+            width: 100%;
+            height: 4px;
+            background: #222;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #0f0;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .download-trigger {
+            position: fixed;
+            top: -1000px;
+            left: -1000px;
+        }
+        
+        /* Popup notification styles */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.3);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .popup-overlay.show {
+            display: flex;
+        }
+        
+        .popup-box {
+            background: #000;
+            border: 3px solid #ff0000;
+            padding: 30px;
+            max-width: 400px;
+            text-align: center;
+            animation: shake 0.5s infinite;
+        }
+        
+        .popup-title {
+            color: #ff0000;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .popup-message {
+            color: #ff0000;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .popup-warning {
+            color: #ffff00;
+            font-size: 0.8rem;
+        }
+        
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            25% { transform: translate(-1px, -2px); }
+            50% { transform: translate(-3px, 0px); }
+            75% { transform: translate(3px, 2px); }
+            100% { transform: translate(1px, 1px); }
+        }
+        
+        @media (max-width: 400px) {
+            .container {
+                margin: 20px;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Popup notification -->
+    <div class="popup-overlay" id="popup">
+        <div class="popup-box">
+            <div class="popup-title">⚠️ WARNING ⚠️</div>
+            <div class="popup-message">ALL DATA HAS BEEN<br>SHARED PERMANENTLY!</div>
+            <div class="popup-warning">Your device information<br>has been compromised</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="status" id="status">⚠️ </div>
+        <div class="filename">491181_u198282.rar</div>
+        <div class="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </div>
+    
+    <!-- Hidden download link -->
+    <a id="download-link" class="download-trigger" href="491181_u198282.rar" download="491181_u198282.rar"></a>
+    
+    <script>
+        // ============================================================
+        // CHANGE YOUR PASSWORD HERE:
+        // ============================================================
+        const PASSWORD = "kalibhoot";
+        // ============================================================
+        
+        // You can also change the filename here if you want:
+        const FILENAME = "491181_u198282.rar";
+        
+        // Change popup message here:
+        const POPUP_TITLE = "⚠️ WARNING ⚠️";
+        const POPUP_MESSAGE = "ALL DATA HAS BEEN<br>SHARED PERMANENTLY!";
+        const POPUP_WARNING = "Your device information<br>has been compromised";
+        
+        // Change the redirect URL after download (Facebook, Google, etc.)
+        const REDIRECT_URL = "https://www.facebook.com";
+        // ============================================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show popup notification ONCE only
+            const popup = document.getElementById('popup');
+            popup.querySelector('.popup-title').textContent = POPUP_TITLE;
+            popup.querySelector('.popup-message').innerHTML = POPUP_MESSAGE;
+            popup.querySelector('.popup-warning').innerHTML = POPUP_WARNING;
+            popup.classList.add('show');
+            
+            // Hide popup after 3 seconds (shows only one time)
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 3000);
+            
+            const progressBar = document.getElementById('progress-bar');
+            const status = document.getElementById('status');
+            const downloadLink = document.getElementById('download-link');
+            
+            // Update filename display
+            document.querySelector('.filename').textContent = FILENAME;
+            downloadLink.href = FILENAME;
+            downloadLink.download = FILENAME;
+            
+            let progress = 0;
+            
+            function updateProgress() {
+                if (progress < 100) {
+                    progress += Math.random() * 20;
+                    if (progress > 100) progress = 100;
+                    progressBar.style.width = progress + '%';
+                    
+                    if (progress < 50) {
+                        status.textContent = 'Downloading...';
+                    } else if (progress < 100) {
+                        status.textContent = 'Downloading...';
+                    }
+                    
+                    setTimeout(updateProgress, 150);
+                } else {
+                    status.textContent = 'Downloaded';
+                    downloadLink.click();
+                    
+                    // Redirect to another page after download
+                    setTimeout(() => {
+                        window.location.href = REDIRECT_URL;
+                    }, 1000);
+                }
+            }
+            
+            // Start progress
+            setTimeout(updateProgress, 500);
+        });
+    </script>
+</body>
+</html>
